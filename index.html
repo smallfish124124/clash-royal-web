@@ -1,0 +1,546 @@
+﻿<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>皇室戰爭 1v1 核心對戰引擎（Level 11 標準）</title>
+<link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+
+<div id="game-shell">
+  <!-- BOOT LOADING SCREEN (Loading_Screen_Royale's9thBirthday.png) -->
+  <div id="boot-loading-screen">
+    <div class="boot-logo-badge">⚔️ 皇室戰爭 • 1v1 錦標賽</div>
+    <div class="boot-progress-wrap">
+      <div class="boot-progress-label" id="boot-progress-text">正在載入官方素材... 0%</div>
+      <div class="boot-progress-track">
+        <div class="boot-progress-fill" id="boot-progress-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 5: LOBBY & DECK/COLLECTION SHELL -->
+  <div id="lobby-view">
+    <!-- Top Resource Bar -->
+    <div id="lobby-top-bar">
+      <div class="res-xp">
+        <div class="xp-star">11</div>
+        <div class="xp-bar"><div class="xp-bar-fill"></div></div>
+      </div>
+      <div class="res-pills">
+        <div class="res-pill" id="res-gold-pill">🪙 <span id="res-gold-val">140,000</span></div>
+        <div class="res-pill" id="res-gems-pill">💎 <span id="res-gems-val">709</span></div>
+        <button class="hamburger-btn" id="btn-lobby-menu" title="選單" aria-label="選單">≡</button>
+      </div>
+    </div>
+
+    <!-- Horizontal Swipe Viewport ([0] Shop/Market | [1] Deck/Collection | [2] Battle Lobby) -->
+    <div id="swipe-viewport">
+      <div id="swipe-track">
+        <!-- PAGE 0: SHOP / MARKET (1:1 Reference bebug_data/9.jpg) -->
+        <section class="lobby-page" id="page-shop">
+          <div class="shop-scroll-body">
+            <div class="shop-wood-sign">
+              <span class="shop-rivet left"></span>
+              <span class="shop-sign-text">市集</span>
+              <span class="shop-rivet right"></span>
+            </div>
+            <div class="shop-countdown-bar" id="shop-countdown-text">卡牌刷新倒數計時 15小時 24分鐘</div>
+            <div class="shop-shelf-grid" id="shop-shelf-grid"></div>
+
+            <!-- LEGENDARY MARKET SECTION (Reference: assets/games_background/characterstore.jpg) -->
+            <div class="legendary-market-section">
+              <div class="lm-ribbon-wrap">
+                <div class="lm-ribbon">
+                  <span class="lm-ribbon-title">傳奇市集</span>
+                </div>
+                <div class="lm-timer-pill">剩餘時間：30天</div>
+              </div>
+              <div class="lm-banner-card" id="lm-mega-pekka-card">
+                <img src="./assets/my_character_details/1796732868856.jpg" alt="極巨皮卡傳奇市集" class="lm-banner-img" />
+                <button class="lm-price-btn" id="btn-buy-mega-pekka" type="button">HK$118.00</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE 1: DECK & COLLECTION -->
+        <section class="lobby-page" id="page-deck">
+          <div class="deck-subtabs">
+            <button class="deck-subtab active" id="subtab-deck">牌組</button>
+            <button class="deck-subtab" id="subtab-collection">收藏</button>
+          </div>
+          <div id="deck-scroll-body">
+            <div id="swap-banner">
+              <span id="swap-banner-text">點選上方任一格替換卡牌</span>
+              <button id="swap-cancel-btn">取消</button>
+            </div>
+            <!-- Deck View Container -->
+            <div id="view-deck-tab">
+              <div class="deck-slot-bar">
+                <div class="deck-num-group">
+                  <button class="deck-num-btn active" data-deck="0">1</button>
+                  <button class="deck-num-btn" data-deck="1">2</button>
+                  <button class="deck-num-btn" data-deck="2">3</button>
+                  <button class="deck-num-btn" data-deck="3">4</button>
+                  <button class="deck-num-btn" data-deck="4">5</button>
+                  <button class="deck-num-btn" data-deck="5">6</button>
+                  <button class="deck-num-btn" data-deck="6">7</button>
+                  <button class="deck-num-btn" data-deck="7">8</button>
+                  <button class="deck-num-btn" data-deck="8">9</button>
+                  <button class="deck-num-btn" data-deck="9">10</button>
+                </div>
+                <div class="avg-elixir-pill">💧 平均聖水：<b id="avg-elixir-val">3.6</b></div>
+              </div>
+              <div class="deck-grid-8" id="active-deck-grid"></div>
+              <div class="tower-troop-row">
+                <div class="tt-left">
+                  <div class="tt-preview-badge">🏰<span>11級</span></div>
+                  <div>
+                    <div style="font-size:13px;font-weight:900;color:#FFF;">防禦塔部隊</div>
+                    <div style="font-size:11px;font-weight:700;color:#93B8F0;">皇家塔公主 • 3,052 HP</div>
+                  </div>
+                </div>
+                <div class="tower-shield-card" id="deck-tower-princess-card" title="檢視皇家塔公主數值">
+                  <canvas id="deck-tp-canvas" width="116" height="140"></canvas>
+                  <div class="dc-lvl">11級</div>
+                </div>
+              </div>
+              <div class="section-bar">
+                <span class="section-title">我的牌庫</span>
+                <span style="font-size:11px;font-weight:700;color:#8EB2EB;" id="deck-bench-count">可用：0 張</span>
+              </div>
+              <div class="deck-grid-8" id="deck-bench-grid"></div>
+              <div class="unowned-section" id="deck-unowned-section" style="display:none;">
+                <div class="unowned-divider"><span>尚未獲得</span></div>
+                <div class="deck-grid-8 unowned-grid" id="deck-unowned-grid"></div>
+              </div>
+            </div>
+
+            <!-- Collection View Container -->
+            <div id="view-collection-tab" style="display:none;">
+              <div class="section-bar">
+                <span class="section-title" id="collection-count-title">我的牌庫（已收集：46/48）</span>
+                <button class="sort-btn" id="btn-sort-collection">按聖水費用排列</button>
+              </div>
+              <div class="deck-grid-8" id="collection-grid"></div>
+              <div class="unowned-section" id="collection-unowned-section" style="display:none;">
+                <div class="unowned-divider"><span>尚未獲得</span></div>
+                <div class="deck-grid-8 unowned-grid" id="collection-unowned-grid"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE 1: BATTLE LOBBY (0-Trophy Training Camp) -->
+        <section class="lobby-page" id="page-battle">
+          <div class="lobby-nameplate">
+            <div class="np-left">
+              <span class="np-name">皇家挑戰者</span>
+              <span class="np-tag">錦標賽 11 級 • 訓練營</span>
+            </div>
+            <div class="np-trophy">🏆 <span id="lobby-trophies">0</span></div>
+          </div>
+
+          <div id="island-stage" title="點擊檢視訓練營詳情">
+            <canvas id="lobby-island-canvas" width="520" height="440"></canvas>
+            <div style="display:flex;align-items:center;gap:10px;margin-top:-6px;">
+              <button class="icon-btn" id="btn-arena-prev" title="切換競技場" style="width:28px;height:28px;font-size:12px;">◀</button>
+              <div class="island-title-pill" id="lobby-arena-pill" style="margin-top:0;">訓練營</div>
+              <button class="icon-btn" id="btn-arena-next" title="切換競技場" style="width:28px;height:28px;font-size:12px;">▶</button>
+            </div>
+            <div class="trophy-road-bar">
+              <div class="trophy-road-fill" id="trophy-road-fill"></div>
+              <span class="trophy-road-label" id="trophy-road-label">🏆 0 / 50</span>
+            </div>
+          </div>
+
+          <div id="ai-diff-bar">
+            <button class="ai-diff-btn" data-diff="easy">🟢 新手 AI</button>
+            <button class="ai-diff-btn active" data-diff="medium">🟡 中等 AI</button>
+            <button class="ai-diff-btn" data-diff="hard">🔴 大師 AI</button>
+          </div>
+
+          <div class="lobby-action-row">
+            <button id="mini-deck-btn" title="前往編輯牌組">
+              <canvas id="mini-deck-canvas" width="116" height="140"></canvas>
+              <span class="mini-deck-badge" id="mini-deck-num">1</span>
+            </button>
+            <button class="cr-btn" id="btn-lobby-battle">對戰</button>
+            <button class="cr-btn" id="btn-lobby-mp" title="Supabase 雙人即時聯機">好友聯機</button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Bottom Dynamic Expanding Navigation Bar (3 Tabs: Shop | Collection | Battle) -->
+    <nav id="lobby-nav">
+      <button class="nav-tab" id="nav-tab-shop" data-page="0">
+        <span class="nav-ico">🛒</span>
+        <span class="nav-lbl">商店</span>
+      </button>
+      <button class="nav-tab" id="nav-tab-deck" data-page="1">
+        <span class="nav-ico">🃏</span>
+        <span class="nav-lbl">收藏</span>
+      </button>
+      <button class="nav-tab active" id="nav-tab-battle" data-page="2">
+        <span class="nav-arrow left">◀</span>
+        <span class="nav-ico">⚔️</span>
+        <span class="nav-lbl">對戰</span>
+      </button>
+    </nav>
+
+    <div id="lobby-toast">請先組滿 8 張出戰卡牌！</div>
+
+    <!-- Official White Rounded Hamburger Menu Popover (bebug_data/8.jpg) -->
+    <div id="lobby-menu-modal">
+      <div class="cr-menu-sheet">
+        <button class="cr-menu-blue-btn" data-menu="history"><span>📜</span><span>對戰記錄</span></button>
+        <button class="cr-menu-blue-btn" data-menu="leaderboard"><span>🏆</span><span>排行榜</span></button>
+        <button class="cr-menu-blue-btn" data-menu="training"><span>🎯</span><span>訓練營</span></button>
+        <div class="cr-menu-divider"></div>
+        <button class="cr-menu-blue-btn" data-menu="settings"><span>⚙️</span><span>設定</span></button>
+        <button class="cr-menu-blue-btn" data-menu="close"><span>✖️</span><span>關閉選單</span></button>
+      </div>
+    </div>
+
+    <!-- Settings & Gift Code Modal (Includes '唐軒話' One-Time Redeem) -->
+    <div id="settings-modal">
+      <div class="settings-card">
+        <div class="settings-header">
+          <span>⚙️ 遊戲設定</span>
+          <button class="settings-close-x" id="btn-settings-close" aria-label="關閉">✕</button>
+        </div>
+        <div class="settings-section">
+          <div class="settings-row">
+            <span class="settings-lbl">🔊 遊戲音效 (SFX)</span>
+            <button class="toggle-pill on" id="toggle-sfx-btn">開啟</button>
+          </div>
+          <div class="settings-row">
+            <span class="settings-lbl">🎵 背景音樂 (BGM)</span>
+            <button class="toggle-pill on" id="toggle-bgm-btn">開啟</button>
+          </div>
+          <div class="settings-scale-block">
+            <div class="settings-row">
+              <span class="settings-lbl">📏 角色顯示比例</span>
+              <div class="scale-val-group">
+                <span class="scale-val-badge" id="unit-scale-val">0.75x</span>
+                <button class="scale-reset-btn" id="btn-unit-scale-reset" type="button">恢復預設</button>
+              </div>
+            </div>
+            <div class="scale-slider-row">
+              <span class="scale-bound">0.5x</span>
+              <input type="range" id="unit-scale-slider" min="0.50" max="1.20" step="0.05" value="0.75" />
+              <span class="scale-bound">1.2x</span>
+            </div>
+          </div>
+        </div>
+        <div class="settings-section gift-box">
+          <div class="gift-title">🎁 禮品兌換碼</div>
+          <div class="gift-input-row">
+            <input type="text" id="gift-code-input" placeholder="請輸入兌換碼..." maxlength="24" autocomplete="off" />
+            <button class="cr-btn gift-redeem-btn" id="btn-redeem-code">兌換</button>
+          </div>
+          <div class="gift-msg" id="gift-code-msg"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shop Purchase Confirmation Modal -->
+    <div id="shop-purchase-modal">
+      <div class="shop-confirm-card">
+        <div class="shop-confirm-title" id="shop-confirm-title">確認購買傳奇卡牌</div>
+        <div class="shop-confirm-preview" id="shop-confirm-preview">
+          <canvas id="shop-confirm-canvas" width="116" height="140"></canvas>
+        </div>
+        <div class="shop-confirm-desc" id="shop-confirm-desc">確定解鎖此傳奇卡牌嗎？</div>
+        <div class="shop-confirm-actions">
+          <button class="cr-btn btn-shop-cancel" id="btn-shop-cancel" type="button">取消</button>
+          <button class="cr-btn btn-shop-ok" id="btn-shop-ok" type="button">確認購買</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Supabase Realtime 1v1 Multiplayer Modal -->
+    <div id="mp-modal">
+      <div class="mp-card">
+        <div class="mp-header">
+          <span>🌐 好友線上聯機（1v1）</span>
+          <button class="settings-close-x" id="btn-mp-close" aria-label="關閉">✕</button>
+        </div>
+        <div class="mp-status-bar">
+          <span id="mp-status-text">選擇建立房號、加入好友或快速配對</span>
+          <span class="mp-ping-pill" id="mp-modal-ping">📶 --ms</span>
+        </div>
+
+        <div class="mp-section">
+          <div class="mp-sec-title">🏠 建立私人房間（藍方房主）</div>
+          <div class="mp-room-row">
+            <button class="cr-btn mp-btn-create" id="btn-mp-create" type="button">建立 4 位房號</button>
+            <div class="mp-room-code-box" id="mp-room-code-box" style="display:none;">
+              <span id="mp-room-code-val">----</span>
+              <button class="mp-copy-btn" id="btn-mp-copy" type="button" title="複製房號">複製</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mp-section">
+          <div class="mp-sec-title">🔑 輸入 4 位房號加入（紅方鏡像視角）</div>
+          <div class="mp-join-row">
+            <input type="text" id="mp-join-input" inputmode="numeric" maxlength="4" placeholder="輸入 4 位數字..." autocomplete="off" />
+            <button class="cr-btn mp-btn-join" id="btn-mp-join" type="button">加入房間</button>
+          </div>
+        </div>
+
+        <div class="mp-section mp-qm-box">
+          <div class="mp-sec-title">⚡ 在線同學快速配對</div>
+          <button class="cr-btn mp-btn-qm" id="btn-mp-quickmatch" type="button">開始快速配對</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRAINING CAMP / ARENA DETAIL PAGE -->
+  <div id="training-camp-modal">
+    <div class="tc-inner">
+      <div class="tc-hero">
+        <canvas id="tc-island-canvas" width="560" height="460"></canvas>
+        <div class="tc-arena-title" id="tc-arena-title">訓練營</div>
+        <div class="tc-hex-banner" id="tc-hex-banner">訓練營</div>
+      </div>
+      <div class="tc-unlock-box">
+        <div class="section-title tc-unlock-label">解鎖卡牌：</div>
+        <div class="tc-unlock-grid" id="tc-unlock-grid"></div>
+        <div id="tc-tower-extra"></div>
+      </div>
+    </div>
+    <div class="tc-bottom-bar">
+      <button class="cr-btn btn-blue-ok tc-ok-btn" id="btn-tc-close">確定</button>
+    </div>
+  </div>
+
+  <!-- LEVEL 11 CARD DETAIL INFO MODAL -->
+  <div id="card-info-modal">
+    <div class="ci-card">
+      <div class="ci-head">
+        <div class="ci-art-box" id="ci-art-box">
+          <canvas id="ci-art-canvas" width="116" height="140"></canvas>
+          <span class="dc-cost" id="ci-cost">3</span>
+        </div>
+        <div class="ci-meta">
+          <div class="ci-name" id="ci-name">騎士</div>
+          <div class="ci-lvl">11級（錦標賽標準）</div>
+          <div class="ci-badges">
+            <span class="ci-badge" id="ci-rarity">普通</span>
+            <span class="ci-badge" id="ci-type">軍隊</span>
+          </div>
+        </div>
+      </div>
+      <div class="ci-tp-hero-wrap" id="ci-tp-hero-wrap">
+        <canvas id="ci-tp-hero-canvas" width="320" height="200"></canvas>
+      </div>
+      <div class="ci-detail-gallery" id="ci-detail-gallery">
+        <div class="ci-detail-main-wrap">
+          <img id="ci-detail-main-img" alt="角色實機預覽" />
+        </div>
+        <div class="ci-detail-thumbs" id="ci-detail-thumbs"></div>
+      </div>
+      <div class="ci-stats-grid" id="ci-stats-grid"></div>
+      <button class="cr-btn btn-blue-ok" id="btn-ci-close">確定</button>
+    </div>
+  </div>
+
+  <!-- MATCHMAKING TRANSITION VEIL -->
+  <div id="matchmaking-transition">
+    <div style="font-size:42px;">⚔️</div>
+    <div class="mm-title">進入訓練營</div>
+    <div class="mm-sub">正在配對皇家訓練師（Level 11）...</div>
+  </div>
+
+  <!-- BATTLE VIEW (Existing 1v1 Core Engine) -->
+  <div id="battle-view">
+  <!-- TOP HUD -->
+  <header id="top-hud">
+    <div class="player-badge">
+      <div class="lvl-crest">11</div>
+      <div class="opp-meta">
+        <div class="opp-name">皇家訓練營 AI</div>
+        <div class="opp-sub" id="opp-status">錦標賽標準 • 均費 3.6</div>
+      </div>
+    </div>
+    <div class="hud-right">
+      <div class="mp-hud-ping" id="mp-ping-badge" style="display:none;" title="Supabase Realtime 延遲">📶 --ms</div>
+      <div class="timer-box" id="timer-box">
+        <span class="timer-label" id="phase-label">常規時間</span>
+        <span class="timer-value" id="timer-value">3:00</span>
+      </div>
+      <button class="icon-btn" id="btn-mute" title="音效開關" aria-label="音效開關">🔊</button>
+      <button class="icon-btn" id="btn-pause" title="暫停 / 重開" aria-label="暫停">⏸</button>
+      <button class="icon-btn exit-battle-btn" id="btn-exit-battle" title="退出對戰" aria-label="退出對戰">✕</button>
+    </div>
+  </header>
+
+  <!-- ARENA CANVAS -->
+  <main id="arena-wrap">
+    <div id="phaser-host"></div>
+    <canvas id="arena-canvas"></canvas>
+
+    <!-- Floating Crown Scoreboard -->
+    <div id="crown-board">
+      <div class="crown-pill red" id="red-crown-pill">
+        <span class="crown-icon">👑</span>
+        <span class="crown-num" id="red-crowns">0</span>
+      </div>
+      <div class="crown-pill blue" id="blue-crown-pill">
+        <span class="crown-icon">👑</span>
+        <span class="crown-num" id="blue-crowns">0</span>
+      </div>
+    </div>
+
+    <!-- Phase 2.2: Opening Intro Sequence Overlay -->
+    <div id="intro-overlay">
+      <div id="intro-veil"></div>
+      <div id="vs-flash"></div>
+      <div class="vs-banner red" id="vs-banner-red">
+        <div class="vs-crest">11</div>
+        <div class="vs-text">
+          <span class="vs-name">訓練師</span>
+          <span class="vs-clan">皇家訓練營 • Lv.11</span>
+        </div>
+      </div>
+      <div id="vs-badge">VS</div>
+      <div class="vs-banner blue" id="vs-banner-blue">
+        <div class="vs-text" style="text-align:right;">
+          <span class="vs-name">皇家挑戰者</span>
+          <span class="vs-clan">錦標賽標準 • Lv.11</span>
+        </div>
+        <div class="vs-crest">11</div>
+      </div>
+      <div id="fight-text">開戰！</div>
+    </div>
+
+    <!-- Phase 3: Center Crown Score Banner -->
+    <div id="crown-banner">
+      <div class="cb-title" id="cb-title">我方</div>
+      <div class="cb-slots" id="cb-slots">
+        <div class="cb-slot"></div>
+        <div class="cb-slot"></div>
+        <div class="cb-slot"></div>
+      </div>
+    </div>
+
+    <!-- Center Phase / Event Banner -->
+    <div id="center-banner">
+      <div class="banner-inner">
+        <div class="banner-title" id="banner-title">對戰開始！</div>
+        <div class="banner-sub" id="banner-sub">雙方等級鎖定 Level 11</div>
+      </div>
+    </div>
+
+    <!-- Warning Toast -->
+    <div id="warn-toast">聖水不足！</div>
+
+    <!-- Emote Picker -->
+    <div id="emote-picker">
+      <button class="emote-opt" data-emote="👍" title="讚">👍</button>
+      <button class="emote-opt" data-emote="😂" title="大笑">😂</button>
+      <button class="emote-opt" data-emote="😡" title="生氣">😡</button>
+      <button class="emote-opt" data-emote="😭" title="哭哭">😭</button>
+    </div>
+
+    <!-- Start / Pause / Result Overlay -->
+    <!-- Exit Battle Confirmation Modal -->
+    <div id="exit-confirm-modal">
+      <div class="exit-confirm-card">
+        <div class="exit-confirm-title">退出當前對戰？</div>
+        <div class="exit-confirm-sub">確定要結束這場對戰並立即返回大廳嗎？</div>
+        <div class="exit-confirm-actions">
+          <button class="cr-btn btn-exit-cancel" id="btn-exit-cancel">繼續對戰</button>
+          <button class="cr-btn btn-exit-ok" id="btn-exit-ok">確認退出</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-overlay">
+      <div class="modal-card" id="modal-card">
+        <h1 class="modal-title" id="modal-title">皇室戰爭 1v1 競技場</h1>
+        <p class="modal-sub" id="modal-sub">
+          Level 11 錦標賽標準 • 20 TPS 確定性引擎 • 18×32 精確網格<br />
+          支援拖曳投放與點選部署（含貼邊吸附與防禦塔滑行繞路）
+        </p>
+        <div class="deck-preview" id="modal-deck">
+          <div class="deck-chip"><span>3</span>騎士</div>
+          <div class="deck-chip"><span>3</span>弓箭手</div>
+          <div class="deck-chip"><span>3</span>亡靈</div>
+          <div class="deck-chip"><span>3</span>萬箭齊發</div>
+          <div class="deck-chip rare"><span>4</span>火槍手</div>
+          <div class="deck-chip rare"><span>4</span>迷你皮卡</div>
+          <div class="deck-chip rare"><span>4</span>火球</div>
+          <div class="deck-chip rare"><span>5</span>巨人</div>
+        </div>
+        <div class="modal-crowns" id="modal-crowns" style="display:none;">
+          <div class="side-score blue"><span class="lbl">我方（藍）</span><span class="val" id="res-blue">0</span></div>
+          <div style="font-weight:900;color:#8092B3;">VS</div>
+          <div class="side-score red"><span class="lbl">對手（紅）</span><span class="val" id="res-red">0</span></div>
+        </div>
+        <div class="modal-stats" id="modal-stats" style="display:none;">
+          <div class="stat-cell">對戰時間<b id="res-time">0:00</b></div>
+          <div class="stat-cell">我方出牌數<b id="res-cards">0</b></div>
+          <div class="stat-cell crown-gold-cell" id="res-gold-cell" style="grid-column:span 2;display:none;">🪙 本局皇冠獎勵<b id="res-gold-earned">+0 金幣</b></div>
+        </div>
+        <button class="primary-btn" id="modal-action-btn">開始 1v1 對戰</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- BOTTOM HAND & ELIXIR -->
+  <footer id="bottom-hud">
+    <div id="hand-row">
+      <div id="next-slot-wrap">
+        <span class="next-label">下一張</span>
+        <div id="next-card">
+          <canvas id="next-card-canvas" width="90" height="120"></canvas>
+          <span class="mini-cost" id="next-card-cost">3</span>
+          <div id="next-card-timer">1秒</div>
+        </div>
+      </div>
+      <div id="hand-slots"></div>
+    </div>
+    <div id="elixir-row">
+      <button id="emote-btn" title="表情" aria-label="表情">💬</button>
+      <div id="elixir-drop-num">5</div>
+      <div id="elixir-bar-track">
+        <div id="elixir-fill"></div>
+        <div id="elixir-ticks">
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <span id="elixir-rate-tag">1x</span>
+      </div>
+    </div>
+  </footer>
+  </div>
+</div>
+
+<div id="drag-ghost">
+  <canvas id="drag-ghost-canvas" width="116" height="140"></canvas>
+</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+  <script>if (typeof Phaser === 'undefined') { document.write('<scr' + 'ipt src="./js/vendor/phaser.min.js"><\/scr' + 'ipt>'); }</script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./js/cards.js"></script>
+  <script src="./js/assets.js"></script>
+  <script src="./js/audio.js"></script>
+  <script src="./js/multiplayer.js"></script>
+  <script src="./js/render/textures.js"></script>
+  <script src="./js/render/character-25d.js"></script>
+  <script src="./js/render/arena-bg.js"></script>
+  <script src="./js/render/fx.js"></script>
+  <script src="./js/render/arena-scene.js"></script>
+  <script src="./js/render/bridge.js"></script>
+  <script src="./js/game.js"></script>
+  <script src="./js/ai.js"></script>
+</body>
+</html>
