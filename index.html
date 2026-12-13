@@ -31,6 +31,10 @@
       <div class="res-pills">
         <div class="res-pill" id="res-gold-pill">🪙 <span id="res-gold-val">140,000</span></div>
         <div class="res-pill" id="res-gems-pill">💎 <span id="res-gems-val">709</span></div>
+        <button class="top-friends-btn" id="btn-lobby-friends" title="好友與社交" aria-label="好友與社交">
+          <span>👥</span>
+          <span class="unread-badge" id="top-friends-badge" style="display:none;">0</span>
+        </button>
         <button class="hamburger-btn" id="btn-lobby-menu" title="選單" aria-label="選單">≡</button>
       </div>
     </div>
@@ -135,11 +139,11 @@
           </div>
         </section>
 
-        <!-- PAGE 1: BATTLE LOBBY (0-Trophy Training Camp) -->
+        <!-- PAGE 2: BATTLE LOBBY -->
         <section class="lobby-page" id="page-battle">
-          <div class="lobby-nameplate">
+          <div class="lobby-nameplate clickable" id="lobby-nameplate-btn" title="點擊查看個人資料與統計">
             <div class="np-left">
-              <span class="np-name">皇家挑戰者</span>
+              <span class="np-name" id="lobby-player-name">皇家挑戰者</span>
               <span class="np-tag">錦標賽 11 級 • 訓練營</span>
             </div>
             <div class="np-trophy">🏆 <span id="lobby-trophies">0</span></div>
@@ -173,10 +177,39 @@
             <button class="cr-btn" id="btn-lobby-mp" title="Supabase 雙人即時聯機">好友聯機</button>
           </div>
         </section>
+
+        <!-- PAGE 3: SOCIAL & FRIENDS PANEL (Clash Royale Blue-Purple Style, No Clan/Chat) -->
+        <section class="lobby-page" id="page-social">
+          <div class="social-header">
+            <div class="social-title-row">
+              <span class="social-title">👥 社交與好友</span>
+              <span class="social-count-pill" id="social-friends-count">好友：0</span>
+            </div>
+          </div>
+          <div class="social-scroll-body">
+            <div class="social-guest-prompt" id="social-guest-prompt" style="display:none;">
+              <div style="font-size:28px;">🔒</div>
+              <div class="sgp-title">綁定 Google 帳號開啟好友系統</div>
+              <div class="sgp-sub">登入 Google 即可獲得專屬 9 位 UID、免費 +200 寶石，並新增好友一鍵開打友誼戰！</div>
+              <button class="cr-btn cr-auth-google-btn" id="btn-social-bind-google" type="button">
+                <span class="g-badge">G</span>
+                <span>使用 Google 登入（領取 200 寶石）</span>
+              </button>
+            </div>
+            <div class="social-friends-list" id="social-friends-list"></div>
+          </div>
+          <div class="social-bottom-actions">
+            <button class="cr-btn social-act-btn add" id="btn-open-add-friend" type="button">+ 新增好友</button>
+            <button class="cr-btn social-act-btn req" id="btn-open-friend-reqs" type="button">
+              <span>好友請求</span>
+              <span class="unread-badge inline" id="btn-req-badge" style="display:none;">0</span>
+            </button>
+          </div>
+        </section>
       </div>
     </div>
 
-    <!-- Bottom Dynamic Expanding Navigation Bar (3 Tabs: Shop | Collection | Battle) -->
+    <!-- Bottom Dynamic Expanding Navigation Bar (4 Tabs: Shop | Collection | Battle | Social) -->
     <nav id="lobby-nav">
       <button class="nav-tab" id="nav-tab-shop" data-page="0">
         <span class="nav-ico">🛒</span>
@@ -190,6 +223,11 @@
         <span class="nav-arrow left">◀</span>
         <span class="nav-ico">⚔️</span>
         <span class="nav-lbl">對戰</span>
+      </button>
+      <button class="nav-tab" id="nav-tab-social" data-page="3">
+        <span class="nav-ico">👥</span>
+        <span class="nav-lbl">社交</span>
+        <span class="unread-badge nav" id="nav-social-badge" style="display:none;">0</span>
       </button>
     </nav>
 
@@ -342,6 +380,86 @@
           <span class="cr-age-unit">歲</span>
         </div>
         <button class="cr-btn cr-age-confirm-btn" id="btn-age-confirm" type="button" disabled>確認</button>
+      </div>
+    </div>
+
+    <!-- STEP 4: FIRST-TIME GOOGLE UNIQUE DISPLAY NAME MODAL -->
+    <div id="name-modal" class="cr-auth-overlay">
+      <div class="cr-auth-card">
+        <div class="cr-auth-crest">✍️</div>
+        <div class="cr-auth-title">設定你的皇家名稱</div>
+        <div class="cr-auth-sub" id="unique-name-uid-preview">你的專屬 9 位 UID：#---------</div>
+        <input type="text" id="unique-name-input" maxlength="16" placeholder="輸入 2–16 字元唯一名稱..." autocomplete="off" />
+        <div class="unique-name-err" id="unique-name-err"></div>
+        <button class="cr-btn cr-age-confirm-btn" id="btn-unique-name-confirm" type="button">確認名稱</button>
+      </div>
+    </div>
+
+    <!-- ADD FRIEND BY 9-DIGIT UID MODAL -->
+    <div id="add-friend-modal" class="cr-social-overlay">
+      <div class="cr-social-modal-card">
+        <div class="settings-header">
+          <span>➕ 新增好友（輸入 9 位 UID）</span>
+          <button class="settings-close-x" id="btn-add-friend-close" aria-label="關閉">✕</button>
+        </div>
+        <div class="add-friend-row">
+          <input type="text" id="add-friend-uid-input" inputmode="numeric" maxlength="9" placeholder="輸入 9 位數字 UID..." autocomplete="off" />
+          <button class="cr-btn add-friend-send-btn" id="btn-send-friend-req" type="button">發送邀請</button>
+        </div>
+        <div class="gift-msg" id="add-friend-msg"></div>
+      </div>
+    </div>
+
+    <!-- INCOMING FRIEND REQUESTS MODAL -->
+    <div id="friend-requests-modal" class="cr-social-overlay">
+      <div class="cr-social-modal-card">
+        <div class="settings-header">
+          <span>💌 好友請求</span>
+          <button class="settings-close-x" id="btn-req-modal-close" aria-label="關閉">✕</button>
+        </div>
+        <div class="friend-requests-list" id="friend-requests-list"></div>
+      </div>
+    </div>
+
+    <!-- PLAYER PROFILE MODAL (Header + 8-Card Deck & Copy + 5 Synced Stats) -->
+    <div id="player-profile-modal" class="cr-social-overlay">
+      <div class="pp-card">
+        <div class="pp-header">
+          <div class="pp-avatar-wrap" id="pp-avatar-wrap"><span class="pp-avatar-emoji">👑</span></div>
+          <div class="pp-meta">
+            <div class="pp-name" id="pp-name">皇家挑戰者</div>
+            <button class="pp-uid-btn" id="pp-uid-btn" type="button" title="點擊複製 UID">#--------- 📋</button>
+          </div>
+          <div class="pp-trophies-pill" id="pp-trophies">🏆 0</div>
+          <button class="settings-close-x" id="btn-pp-close" aria-label="關閉">✕</button>
+        </div>
+
+        <div class="pp-section">
+          <div class="pp-sec-head">
+            <span class="pp-sec-title">⚔️ 出戰牌組</span>
+            <span class="avg-elixir-pill">💧 均費：<b id="pp-avg-elixir">3.6</b></span>
+          </div>
+          <div class="deck-grid-8 pp-deck-grid" id="pp-deck-grid"></div>
+          <div class="pp-deck-footer">
+            <button class="cr-btn pp-copy-deck-btn" id="btn-pp-copy-deck" type="button">📋 複製牌組</button>
+          </div>
+        </div>
+
+        <div class="pp-section">
+          <div class="pp-sec-head">
+            <span class="pp-sec-title">📊 資料統計</span>
+          </div>
+          <div class="pp-stats-grid" id="pp-stats-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1-CLICK FRIENDLY BATTLE REALTIME INVITE BANNER -->
+    <div id="friendly-invite-banner">
+      <div class="fi-text" id="fi-banner-text">⚔️ 好友邀請你進行友誼戰！</div>
+      <div class="fi-actions">
+        <button class="cr-btn fi-btn accept" id="btn-fi-accept" type="button">接受</button>
+        <button class="cr-btn fi-btn decline" id="btn-fi-decline" type="button">拒絕</button>
       </div>
     </div>
   </div>
@@ -580,6 +698,7 @@
   <script src="./js/assets.js"></script>
   <script src="./js/audio.js"></script>
   <script src="./js/multiplayer.js"></script>
+  <script src="./js/social.js"></script>
   <script src="./js/render/textures.js"></script>
   <script src="./js/render/character-25d.js"></script>
   <script src="./js/render/arena-bg.js"></script>

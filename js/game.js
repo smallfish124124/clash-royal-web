@@ -1168,6 +1168,7 @@
     }
 
     if (team === localTeam) {
+      if (typeof recordCardUsage === 'function') recordCardUsage(cardId);
       SFX.playDeploy();
       G.selectedSlot = null;
       // Pop purple elixir cost floating text at landing point
@@ -6284,6 +6285,7 @@
   const navTabShopEl = document.getElementById('nav-tab-shop');
   const navTabDeckEl = document.getElementById('nav-tab-deck');
   const navTabBattleEl = document.getElementById('nav-tab-battle');
+  const navTabSocialEl = document.getElementById('nav-tab-social');
   const tcModalEl = document.getElementById('training-camp-modal');
   const ciModalEl = document.getElementById('card-info-modal');
   const mmVeilEl = document.getElementById('matchmaking-transition');
@@ -6363,8 +6365,49 @@
     sortMode: 'elixir', // 'elixir' | 'rarity'
     focusedKey: null, // e.g. 'deck-2' or 'bench-knight' or 'col-fireball'
     swapCardId: null, // cardId waiting to be placed into active deck
-    trophies: 0
+    trophies: (() => { try { const v = parseInt(localStorage.getItem('cr_player_trophies') || '0', 10); return Number.isFinite(v) ? v : 0; } catch (_) { return 0; } })(),
+    stats: (() => {
+      const def = { wins: 0, threeCrownWins: 0, highestTrophies: 0, cardUsage: {}, favoriteCard: 'knight' };
+      try {
+        const raw = localStorage.getItem('cr_player_stats_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            return {
+              wins: Number.isFinite(parsed.wins) ? parsed.wins : 0,
+              threeCrownWins: Number.isFinite(parsed.threeCrownWins) ? parsed.threeCrownWins : 0,
+              highestTrophies: Number.isFinite(parsed.highestTrophies) ? parsed.highestTrophies : 0,
+              cardUsage: (parsed.cardUsage && typeof parsed.cardUsage === 'object') ? parsed.cardUsage : {},
+              favoriteCard: (parsed.favoriteCard && CARD_MAP[parsed.favoriteCard]) ? parsed.favoriteCard : 'knight'
+            };
+          }
+        }
+      } catch (_) {}
+      return def;
+    })()
   };
+
+  function savePlayerStats() {
+    try {
+      localStorage.setItem('cr_player_trophies', String(LOBBY.trophies));
+      localStorage.setItem('cr_player_stats_v1', JSON.stringify(LOBBY.stats));
+    } catch (_) {}
+  }
+
+  function recordCardUsage(cardId) {
+    if (!CARD_MAP[cardId]) return;
+    LOBBY.stats.cardUsage[cardId] = (LOBBY.stats.cardUsage[cardId] || 0) + 1;
+    let bestId = LOBBY.stats.favoriteCard || cardId;
+    let bestCnt = LOBBY.stats.cardUsage[bestId] || 0;
+    for (const [cid, cnt] of Object.entries(LOBBY.stats.cardUsage)) {
+      if (cnt > bestCnt && CARD_MAP[cid]) {
+        bestCnt = cnt;
+        bestId = cid;
+      }
+    }
+    LOBBY.stats.favoriteCard = bestId;
+    savePlayerStats();
+  }
 
   function isCardUnlocked(cardId) {
     const c = CARD_MAP[cardId];
@@ -6411,18 +6454,22 @@
     lobbyToastTimer = setTimeout(() => lobbyToastEl.classList.remove('show'), 1400);
   }
 
-  // --- Horizontal Swipe Navigation (3 Pages: [0] Shop | [1] Deck | [2] Battle) ---
+  // --- Horizontal Swipe Navigation (4 Pages: [0] Shop | [1] Deck | [2] Battle | [3] Social) ---
   function setLobbyPage(pageIdx, animate = true) {
-    LOBBY.page = Math.max(0, Math.min(2, pageIdx));
+    LOBBY.page = Math.max(0, Math.min(3, pageIdx));
     swipeTrackEl.classList.toggle('snapping', animate);
-    swipeTrackEl.style.transform = `translate3d(${-LOBBY.page * 33.333333}%, 0, 0)`;
+    swipeTrackEl.style.transform = `translate3d(${-LOBBY.page * 25}%, 0, 0)`;
     if (navTabShopEl) navTabShopEl.classList.toggle('active', LOBBY.page === 0);
     navTabDeckEl.classList.toggle('active', LOBBY.page === 1);
     navTabBattleEl.classList.toggle('active', LOBBY.page === 2);
+    if (navTabSocialEl) navTabSocialEl.classList.toggle('active', LOBBY.page === 3);
     if (LOBBY.page !== 1) {
       LOBBY.focusedKey = null;
       LOBBY.swapCardId = null;
       renderDeckAndCollection();
+    }
+    if (LOBBY.page === 3 && window.CR_SOCIAL) {
+      CR_SOCIAL.loadFriendsAndRequests();
     }
   }
 
@@ -6447,9 +6494,9 @@
       const vw = swipeViewportEl.getBoundingClientRect().width || 360;
       const basePx = -LOBBY.page * vw;
       let targetPx = basePx + dx;
-      // Rubber-banding beyond 3-page boundaries
+      // Rubber-banding beyond 4-page boundaries
       if (targetPx > 0) targetPx = targetPx * 0.28;
-      if (targetPx < -vw * 2) targetPx = -vw * 2 + (targetPx + vw * 2) * 0.28;
+      if (targetPx < -vw * 3) targetPx = -vw * 3 + (targetPx + vw * 3) * 0.28;
       swipeTrackEl.style.transform = `translate3d(${targetPx}px, 0, 0)`;
     }
   });
@@ -6466,7 +6513,7 @@
     const velocity = Math.abs(dx) / dt;
     let nextPage = LOBBY.page;
     if (dx > vw * 0.25 || (dx > 36 && velocity > 0.45)) nextPage = Math.max(0, LOBBY.page - 1);
-    else if (dx < -vw * 0.25 || (dx < -36 && velocity > 0.45)) nextPage = Math.min(2, LOBBY.page + 1);
+    else if (dx < -vw * 0.25 || (dx < -36 && velocity > 0.45)) nextPage = Math.min(3, LOBBY.page + 1);
     if (nextPage !== LOBBY.page) SFX.playClick();
     setLobbyPage(nextPage, true);
   }
@@ -6476,6 +6523,7 @@
   if (navTabShopEl) navTabShopEl.addEventListener('click', () => { SFX.init(); SFX.playClick(); setLobbyPage(0, true); });
   navTabDeckEl.addEventListener('click', () => { SFX.init(); SFX.playClick(); setLobbyPage(1, true); });
   navTabBattleEl.addEventListener('click', () => { SFX.init(); SFX.playClick(); setLobbyPage(2, true); });
+  if (navTabSocialEl) navTabSocialEl.addEventListener('click', () => { SFX.init(); SFX.playClick(); setLobbyPage(3, true); });
   document.getElementById('mini-deck-btn').addEventListener('click', () => { SFX.init(); SFX.playClick(); setLobbyPage(1, true); });
 
   // --- Procedural 3D Floating Training Camp Island Renderer ---
@@ -7240,9 +7288,17 @@
 
     if (G && G.winner === localTeam) {
       LOBBY.trophies += 30;
+      LOBBY.stats.wins = (LOBBY.stats.wins || 0) + 1;
+      if (G.players[localTeam] && G.players[localTeam].crowns >= 3) {
+        LOBBY.stats.threeCrownWins = (LOBBY.stats.threeCrownWins || 0) + 1;
+      }
+      LOBBY.stats.highestTrophies = Math.max(LOBBY.stats.highestTrophies || 0, LOBBY.trophies);
+      savePlayerStats();
     } else if (G && G.winner && G.winner !== 'DRAW' && G.winner !== localTeam) {
       LOBBY.trophies = Math.max(0, LOBBY.trophies - 15);
+      savePlayerStats();
     }
+    if (window.CR_AUTH) CR_AUTH.syncProfileNow();
     if (window.CR_MP && CR_MP.isActive()) {
       CR_MP.leaveRoom(true);
     }
@@ -7352,6 +7408,81 @@
         }
       };
       requestAnimationFrame(stepCoin);
+    }
+  }
+
+  function playGemsFlyInAnimation(rewardGems) {
+    const startGems = LOBBY.gems;
+    const targetGems = startGems + rewardGems;
+    LOBBY.gems = targetGems;
+    try { localStorage.setItem('cr_player_gems', String(targetGems)); } catch (_) {}
+
+    const gemsValEl = document.getElementById('res-gems-val');
+    const gemsPillEl = document.getElementById('res-gems-pill');
+    if (!gemsValEl || !gemsPillEl) {
+      syncResourceUI();
+      return;
+    }
+
+    gemsValEl.textContent = startGems.toLocaleString('en-US');
+    const pillRect = gemsPillEl.getBoundingClientRect();
+    const endX = pillRect.left + pillRect.width * 0.4;
+    const endY = pillRect.top + pillRect.height * 0.5;
+    const startX = window.innerWidth * 0.5;
+    const startY = window.innerHeight * 0.52;
+
+    const gemCount = 14;
+    let arrived = 0;
+
+    for (let i = 0; i < gemCount; i++) {
+      const gem = document.createElement('div');
+      gem.className = 'flying-gem-icon';
+      gem.textContent = '💎';
+      const sx = startX + (Math.random() - 0.5) * 90;
+      const sy = startY + (Math.random() - 0.5) * 60;
+      const ctrlX = (sx + endX) * 0.5 + (Math.random() - 0.5) * 140;
+      const ctrlY = Math.min(sy, endY) - 40 - Math.random() * 90;
+      const delay = 140 + i * 55;
+      const duration = 640 + Math.random() * 140;
+
+      gem.style.left = `${sx}px`;
+      gem.style.top = `${sy}px`;
+      gem.style.opacity = '0';
+      document.body.appendChild(gem);
+
+      const t0 = performance.now() + delay;
+      const stepGem = (now) => {
+        if (now < t0) { requestAnimationFrame(stepGem); return; }
+        const p = Math.min(1, (now - t0) / duration);
+        const ease = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+        const inv = 1 - ease;
+        const cx = inv * inv * sx + 2 * inv * ease * ctrlX + ease * ease * endX;
+        const cy = inv * inv * sy + 2 * inv * ease * ctrlY + ease * ease * endY;
+        const sc = 0.75 + Math.sin(p * Math.PI) * 0.45;
+        gem.style.left = `${cx}px`;
+        gem.style.top = `${cy}px`;
+        gem.style.opacity = p < 0.92 ? '1' : String(Math.max(0, (1 - p) / 0.08));
+        gem.style.transform = `translate(-50%, -50%) scale(${sc.toFixed(2)})`;
+
+        if (p < 1) {
+          requestAnimationFrame(stepGem);
+        } else {
+          gem.remove();
+          arrived++;
+          const curDisplay = Math.round(startGems + rewardGems * (arrived / gemCount));
+          gemsValEl.textContent = curDisplay.toLocaleString('en-US');
+          gemsPillEl.classList.remove('gem-bump');
+          void gemsPillEl.offsetWidth;
+          gemsPillEl.classList.add('gem-bump');
+          if (arrived % 3 === 1 && window.SFX) SFX.playClick();
+          if (arrived === gemCount) {
+            syncResourceUI();
+            if (window.SFX) SFX.playVictory(true);
+            showLobbyToast(`💎 首次登入 Google 獎勵：+${rewardGems} 寶石！`);
+          }
+        }
+      };
+      requestAnimationFrame(stepGem);
     }
   }
 
@@ -7466,6 +7597,59 @@
     syncAiDiffUI();
     syncResourceUI();
     initLobbyMenuAndSettings();
+    document.getElementById('lobby-trophies').textContent = LOBBY.trophies;
+    if (window.CR_SOCIAL) {
+      CR_SOCIAL.init({
+        getOwnProfile: () => ({
+          uid: (window.CR_AUTH && CR_AUTH.state.uid) || '000000000',
+          display_name: (window.CR_AUTH && CR_AUTH.state.displayName) || '皇家挑戰者',
+          avatar_url: (window.CR_AUTH && CR_AUTH.state.avatarUrl) || '',
+          trophies: LOBBY.trophies,
+          highest_trophies: Math.max(LOBBY.stats.highestTrophies || 0, LOBBY.trophies),
+          wins: LOBBY.stats.wins || 0,
+          three_crown_wins: LOBBY.stats.threeCrownWins || 0,
+          favorite_card: LOBBY.stats.favoriteCard || 'knight',
+          activeDeck: getActiveBattleDeckIds(),
+          collectedCount: ALL_CARD_IDS.filter(id => isCardUnlocked(id)).length,
+          unlocked_cards: LOBBY.unlockedCards
+        }),
+        getActiveDeck: () => getActiveBattleDeckIds(),
+        getSelectedArena: () => LOBBY.selectedArena,
+        getPortraitCanvas: (cid) => getPortraitCanvas(cid),
+        getCardMeta: (cid) => CARD_MAP[cid] || null,
+        isCardUnlocked: (cid) => isCardUnlocked(cid),
+        getTotalCardCount: () => ALL_CARD_IDS.length,
+        openSocialTab: () => setLobbyPage(3, true),
+        copyDeckToActiveSlot: (cards) => {
+          const targetDeck = LOBBY.decks[LOBBY.activeDeckIdx];
+          const skipped = [];
+          const nextDeck = targetDeck.slice();
+          const used = new Set();
+          for (let i = 0; i < 8; i++) {
+            const cid = cards[i];
+            if (cid && CARD_MAP[cid] && isCardUnlocked(cid) && !used.has(cid)) {
+              nextDeck[i] = cid;
+              used.add(cid);
+            } else if (cid && CARD_MAP[cid] && !isCardUnlocked(cid)) {
+              skipped.push(CARD_MAP[cid].name);
+              if (nextDeck[i] && used.has(nextDeck[i])) nextDeck[i] = null;
+              else if (nextDeck[i]) used.add(nextDeck[i]);
+            }
+          }
+          LOBBY.decks[LOBBY.activeDeckIdx] = nextDeck;
+          saveDecksToStorage();
+          renderDeckAndCollection(true);
+          const pm = document.getElementById('player-profile-modal');
+          if (pm) pm.classList.remove('open');
+          if (skipped.length > 0) {
+            showLobbyToast(`📋 已複製牌組（略過未解鎖：${skipped.join('、')}）`);
+          } else {
+            showLobbyToast(`📋 已將牌組複製至第 ${LOBBY.activeDeckIdx + 1} 號牌組！`);
+          }
+        },
+        onToast: (msg) => showLobbyToast(msg)
+      });
+    }
     if (window.CR_AUTH) {
       CR_AUTH.init({
         getProgress: () => ({
@@ -7473,6 +7657,10 @@
           gems: LOBBY.gems,
           level: 11,
           trophies: LOBBY.trophies,
+          highestTrophies: Math.max(LOBBY.stats.highestTrophies || 0, LOBBY.trophies),
+          wins: LOBBY.stats.wins || 0,
+          threeCrownWins: LOBBY.stats.threeCrownWins || 0,
+          favoriteCard: LOBBY.stats.favoriteCard || 'knight',
           decks: LOBBY.decks,
           unlockedCards: LOBBY.unlockedCards
         }),
@@ -7485,6 +7673,11 @@
             const trEl = document.getElementById('lobby-trophies');
             if (trEl) trEl.textContent = LOBBY.trophies;
           }
+          if (Number.isFinite(p.wins)) LOBBY.stats.wins = p.wins;
+          if (Number.isFinite(p.threeCrownWins)) LOBBY.stats.threeCrownWins = p.threeCrownWins;
+          if (Number.isFinite(p.highestTrophies)) LOBBY.stats.highestTrophies = Math.max(LOBBY.stats.highestTrophies || 0, p.highestTrophies);
+          if (p.favoriteCard && CARD_MAP[p.favoriteCard]) LOBBY.stats.favoriteCard = p.favoriteCard;
+          savePlayerStats();
           if (Array.isArray(p.decks) && p.decks.length === 10) {
             LOBBY.decks = p.decks.map(d => Array.isArray(d) && d.length === 8 ? d.map(id => (id && CARD_MAP[id] ? id : null)) : [null, null, null, null, null, null, null, null]);
             try { localStorage.setItem('cr_player_decks_v2', JSON.stringify(LOBBY.decks)); } catch (_) {}
@@ -7497,6 +7690,10 @@
           syncArenaLabels();
           renderDeckAndCollection(false);
           renderShopUI();
+        },
+        onGoogleGemsReward: (amt) => playGemsFlyInAnimation(amt),
+        onProfileReady: () => {
+          if (window.CR_SOCIAL) CR_SOCIAL.onAuthReady();
         },
         onToast: (msg) => showLobbyToast(msg)
       });

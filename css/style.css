@@ -1171,16 +1171,16 @@
   }
   #swipe-track {
     display: flex;
-    width: 300%;
+    width: 400%;
     height: 100%;
     will-change: transform;
-    transform: translate3d(-66.6667%, 0, 0);
+    transform: translate3d(-50%, 0, 0);
   }
   #swipe-track.snapping {
     transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .lobby-page {
-    width: 33.3333%;
+    width: 25%;
     height: 100%;
     flex-shrink: 0;
     position: relative;
@@ -3566,4 +3566,604 @@ html, body {
   opacity: 0.65;
   cursor: not-allowed;
   transform: none !important;
+}
+
+/* =========================================================================
+ * SOCIAL / FRIENDS PANEL, PROFILE MODAL, UID, FRIENDLY INVITE & GEMS FLY-IN
+ * ========================================================================= */
+.lobby-nameplate.clickable {
+  cursor: pointer;
+  transition: transform 0.1s ease, border-color 0.15s ease;
+}
+.lobby-nameplate.clickable:hover {
+  border-color: #FACC15;
+}
+.lobby-nameplate.clickable:active {
+  transform: scale(0.98);
+}
+
+.top-friends-btn {
+  position: relative;
+  width: 34px;
+  height: 30px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #4F46E5 0%, #312E81 100%);
+  border: 2px solid #A5B4FC;
+  color: #FFFFFF;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+.top-friends-btn:active { transform: scale(0.92); }
+
+.unread-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #FF4D5E, #DC2626);
+  border: 1.5px solid #FFFFFF;
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 900;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+  z-index: 5;
+}
+.unread-badge.nav {
+  top: 4px;
+  right: 8px;
+}
+.unread-badge.inline {
+  position: static;
+  margin-left: 6px;
+}
+
+.auth-uid-tag {
+  font-size: 10px;
+  font-weight: 900;
+  color: #93C5FD;
+}
+
+/* Unique Name Input inside Auth Modal */
+#unique-name-input {
+  width: 92%;
+  height: 44px;
+  border-radius: 11px;
+  border: 2.5px solid #60A5FA;
+  background: #091326;
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: 900;
+  text-align: center;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#unique-name-input:focus { border-color: #FACC15; }
+.unique-name-err {
+  min-height: 16px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #FCA5A5;
+}
+
+/* PAGE 3: SOCIAL & FRIENDS PANEL (Clash Royale Deep Blue-Purple) */
+#page-social {
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(124, 58, 237, 0.32) 0%, transparent 58%),
+    linear-gradient(180deg, #1E2761 0%, #151C4A 52%, #0F1436 100%);
+}
+.social-header {
+  padding: 10px 12px 8px;
+  background: linear-gradient(180deg, #27327A 0%, #1B2358 100%);
+  border-bottom: 2px solid #5B6EE1;
+  flex-shrink: 0;
+}
+.social-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.social-title {
+  font-size: 17px;
+  font-weight: 900;
+  color: #FFFFFF;
+  text-shadow: 0 2px 3px #000;
+}
+.social-count-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(10, 15, 40, 0.72);
+  border: 1.5px solid #818CF8;
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #C7D2FE;
+}
+.social-scroll-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.social-guest-prompt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 18px 14px;
+  border-radius: 14px;
+  background: rgba(15, 22, 58, 0.85);
+  border: 2px solid #6366F1;
+}
+.sgp-title {
+  font-size: 15px;
+  font-weight: 900;
+  color: #FFE066;
+}
+.sgp-sub {
+  font-size: 12px;
+  font-weight: 700;
+  color: #C7D2FE;
+  line-height: 1.45;
+}
+.social-empty-box {
+  text-align: center;
+  padding: 26px 14px;
+  border-radius: 12px;
+  background: rgba(12, 18, 48, 0.55);
+  border: 1.5px dashed #4F5DA8;
+  color: #A5B4FC;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+.social-friends-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.friend-row-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.friend-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(38, 49, 114, 0.92), rgba(24, 32, 78, 0.95));
+  border: 2px solid #4F63C4;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.38);
+  transition: transform 0.08s ease, border-color 0.14s ease;
+}
+.friend-row.active {
+  border-color: #FACC15;
+  box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.35), 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+.fr-rank {
+  width: 22px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 900;
+  color: #A5B4FC;
+}
+.fr-avatar-wrap {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+.fr-avatar,
+.fr-avatar-fallback {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 2px solid #93C5FD;
+  object-fit: cover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1E293B;
+  font-size: 18px;
+}
+.fr-status-dot {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid #0F172A;
+}
+.fr-status-dot.online { background: #22C55E; box-shadow: 0 0 6px #22C55E; }
+.fr-status-dot.offline { background: #64748B; }
+.fr-info {
+  flex: 1;
+  min-width: 0;
+}
+.fr-name {
+  font-size: 14px;
+  font-weight: 900;
+  color: #FFFFFF;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fr-sub {
+  font-size: 11px;
+  font-weight: 700;
+  color: #94A3B8;
+}
+.fr-online-txt.online {
+  color: #4ADE80;
+  font-weight: 900;
+}
+.fr-trophy {
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: rgba(10, 15, 32, 0.78);
+  border: 1.5px solid #D99B00;
+  color: #FFE066;
+  font-size: 13px;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+/* 3-Button Friend Action Popover (Profile / Friendly Battle / Remove — NO Clan) */
+.friend-action-popover {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 0.75fr;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: rgba(10, 16, 42, 0.92);
+  border: 1.5px solid #6366F1;
+  animation: popMenuIn 0.14s ease-out;
+}
+.fr-act-btn {
+  padding: 7px 4px;
+  border-radius: 8px;
+  border: 1.5px solid #FFFFFF;
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #FFFFFF;
+  text-shadow: 0 1px 2px #000;
+  cursor: pointer;
+}
+.fr-act-btn.profile { background: linear-gradient(180deg, #38BDF8, #1D4ED8); border-color: #BAE6FD; }
+.fr-act-btn.battle { background: linear-gradient(180deg, #FFD43B, #D97706); border-color: #FEF08A; color: #1A1200; text-shadow: none; }
+.fr-act-btn.remove { background: linear-gradient(180deg, #F87171, #B91C1C); border-color: #FECACA; }
+
+.social-bottom-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 10px 12px 12px;
+  background: rgba(12, 18, 44, 0.92);
+  border-top: 2px solid #4338CA;
+  flex-shrink: 0;
+}
+.social-act-btn {
+  height: 44px;
+  border-radius: 11px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.social-act-btn.add {
+  border: 2px solid #A7F3D0;
+  background: linear-gradient(180deg, #4ADE80, #15803D);
+  box-shadow: 0 4px 0 #14532D;
+}
+.social-act-btn.req {
+  border: 2px solid #C7D2FE;
+  background: linear-gradient(180deg, #6366F1, #3730A3);
+  box-shadow: 0 4px 0 #1E1B4B;
+}
+
+/* Social Modals (Add Friend, Requests, Player Profile) */
+.cr-social-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 82;
+  background: rgba(5, 10, 24, 0.78);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+.cr-social-overlay.open { display: flex; }
+.cr-social-modal-card {
+  width: min(360px, 94vw);
+  background: linear-gradient(180deg, #1E2E68 0%, #111A3F 100%);
+  border: 3px solid #818CF8;
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.85);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.add-friend-row {
+  display: flex;
+  gap: 8px;
+}
+#add-friend-uid-input {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  border-radius: 10px;
+  border: 2px solid #6366F1;
+  background: #0A122B;
+  color: #FFE066;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  text-align: center;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.add-friend-send-btn {
+  padding: 0 14px;
+  height: 42px;
+  border-radius: 10px;
+  border: 2px solid #A7F3D0;
+  background: linear-gradient(180deg, #4ADE80, #15803D);
+  font-size: 13px;
+}
+.friend-requests-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 55vh;
+  overflow-y: auto;
+}
+.req-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 11px;
+  background: rgba(15, 23, 56, 0.88);
+  border: 1.5px solid #4F63C4;
+}
+.req-btns {
+  display: flex;
+  gap: 6px;
+}
+.req-btn {
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.req-btn.accept { border: 1.5px solid #A7F3D0; background: linear-gradient(180deg, #22C55E, #15803D); }
+.req-btn.reject { border: 1.5px solid #FECACA; background: linear-gradient(180deg, #EF4444, #B91C1C); }
+
+/* Player Profile Modal */
+.pp-card {
+  width: min(390px, 95vw);
+  max-height: 88dvh;
+  overflow-y: auto;
+  background: linear-gradient(180deg, #1E346E 0%, #101E44 100%);
+  border: 3px solid #FACC15;
+  border-radius: 18px;
+  padding: 14px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.88);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.pp-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pp-avatar-wrap {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  border: 2.5px solid #FACC15;
+  background: #0F172A;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.pp-avatar-wrap img { width: 100%; height: 100%; object-fit: cover; }
+.pp-avatar-emoji { font-size: 24px; }
+.pp-meta { flex: 1; min-width: 0; }
+.pp-name {
+  font-size: 17px;
+  font-weight: 900;
+  color: #FFFFFF;
+  text-shadow: 0 2px 3px #000;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pp-uid-btn {
+  margin-top: 2px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid #60A5FA;
+  background: rgba(15, 29, 64, 0.85);
+  color: #93C5FD;
+  font-size: 11px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.pp-trophies-pill {
+  padding: 4px 9px;
+  border-radius: 9px;
+  background: rgba(10, 16, 30, 0.85);
+  border: 1.5px solid #D99B00;
+  color: #FFE066;
+  font-size: 13.5px;
+  font-weight: 900;
+}
+.pp-section {
+  background: rgba(9, 17, 38, 0.68);
+  border: 1.5px solid #385898;
+  border-radius: 12px;
+  padding: 9px 10px;
+}
+.pp-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 7px;
+}
+.pp-sec-title {
+  font-size: 13px;
+  font-weight: 900;
+  color: #FFE066;
+}
+.pp-deck-grid {
+  margin-bottom: 6px !important;
+  padding: 6px !important;
+  gap: 6px !important;
+}
+.pp-deck-footer {
+  display: flex;
+  justify-content: flex-end;
+}
+.pp-copy-deck-btn {
+  padding: 6px 14px;
+  border-radius: 9px;
+  border: 2px solid #93C5FD;
+  background: linear-gradient(180deg, #38BDF8, #1D4ED8);
+  font-size: 12.5px;
+}
+.pp-stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+.pp-stat-card {
+  background: rgba(18, 32, 68, 0.82);
+  border: 1.5px solid #3A5A9A;
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.pp-stat-card.fav-span {
+  grid-column: span 2;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+.pp-stat-card .k {
+  font-size: 11px;
+  font-weight: 800;
+  color: #93C5FD;
+}
+.pp-stat-card .v {
+  font-size: 16px;
+  font-weight: 900;
+  color: #FFFFFF;
+}
+.pp-stat-card .fav-val {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+#pp-fav-canvas {
+  width: 28px;
+  height: 34px;
+  border-radius: 5px;
+  border: 1.5px solid #FACC15;
+}
+
+/* 1-Click Friendly Battle Top Banner */
+#friendly-invite-banner {
+  position: absolute;
+  top: 52px;
+  left: 50%;
+  transform: translate(-50%, -220%);
+  opacity: 0;
+  visibility: hidden;
+  width: min(360px, 92vw);
+  z-index: 90;
+  background: linear-gradient(180deg, #25488F 0%, #142A5C 100%);
+  border: 2.5px solid #FACC15;
+  border-radius: 14px;
+  padding: 10px 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  transition: transform 0.25s cubic-bezier(0.2, 1.35, 0.4, 1), opacity 0.2s ease, visibility 0.2s ease;
+  pointer-events: none;
+}
+#friendly-invite-banner.show {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+.fi-text {
+  font-size: 13px;
+  font-weight: 900;
+  color: #FFE066;
+  text-shadow: 0 1px 2px #000;
+}
+.fi-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.fi-btn {
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.fi-btn.accept { border: 1.5px solid #A7F3D0; background: linear-gradient(180deg, #4ADE80, #15803D); }
+.fi-btn.decline { border: 1.5px solid #FECACA; background: linear-gradient(180deg, #F87171, #B91C1C); }
+
+/* Flying Gems Reward Animation (Matches Gold Fly-In Style!) */
+.flying-gem-icon {
+  position: fixed;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: radial-gradient(circle at 35% 30%, #E0F2FE 0%, #38BDF8 45%, #0284C7 85%, #0369A1 100%);
+  border: 2px solid #BAE6FD;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.9);
+  z-index: 9999;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  will-change: left, top, transform, opacity;
+}
+.res-pill.gem-bump {
+  animation: goldPillBump 0.28s ease-out;
+  border-color: #38BDF8 !important;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.9);
 }
