@@ -6380,6 +6380,7 @@
     }
     renderDeckAndCollection(false);
     renderShopUI();
+    if (window.CR_AUTH) CR_AUTH.syncProfile();
   }
 
   function cardRarityClass(rarity) {
@@ -6394,6 +6395,7 @@
       localStorage.setItem('cr_player_decks_v2', JSON.stringify(LOBBY.decks));
       localStorage.setItem('cr_active_deck_idx', String(LOBBY.activeDeckIdx));
     } catch (_) {}
+    if (window.CR_AUTH) CR_AUTH.syncProfile();
   }
 
   function getActiveBattleDeckIds() {
@@ -7464,6 +7466,41 @@
     syncAiDiffUI();
     syncResourceUI();
     initLobbyMenuAndSettings();
+    if (window.CR_AUTH) {
+      CR_AUTH.init({
+        getProgress: () => ({
+          gold: LOBBY.gold,
+          gems: LOBBY.gems,
+          level: 11,
+          trophies: LOBBY.trophies,
+          decks: LOBBY.decks,
+          unlockedCards: LOBBY.unlockedCards
+        }),
+        applyProgress: (p) => {
+          if (!p) return;
+          if (Number.isFinite(p.gold)) LOBBY.gold = p.gold;
+          if (Number.isFinite(p.gems)) LOBBY.gems = p.gems;
+          if (Number.isFinite(p.trophies)) {
+            LOBBY.trophies = p.trophies;
+            const trEl = document.getElementById('lobby-trophies');
+            if (trEl) trEl.textContent = LOBBY.trophies;
+          }
+          if (Array.isArray(p.decks) && p.decks.length === 10) {
+            LOBBY.decks = p.decks.map(d => Array.isArray(d) && d.length === 8 ? d.map(id => (id && CARD_MAP[id] ? id : null)) : [null, null, null, null, null, null, null, null]);
+            try { localStorage.setItem('cr_player_decks_v2', JSON.stringify(LOBBY.decks)); } catch (_) {}
+          }
+          if (Array.isArray(p.unlockedCards)) {
+            LOBBY.unlockedCards = p.unlockedCards.filter(id => !!CARD_MAP[id]);
+            try { localStorage.setItem('cr_unlocked_cards_v1', JSON.stringify(LOBBY.unlockedCards)); } catch (_) {}
+          }
+          syncResourceUI();
+          syncArenaLabels();
+          renderDeckAndCollection(false);
+          renderShopUI();
+        },
+        onToast: (msg) => showLobbyToast(msg)
+      });
+    }
     updateShopCountdown();
     setInterval(updateShopCountdown, 30000);
     setLobbyPage(2, false);
@@ -7481,6 +7518,7 @@
       localStorage.setItem('cr_player_gold', String(LOBBY.gold));
       localStorage.setItem('cr_player_gems', String(LOBBY.gems));
     } catch (_) {}
+    if (window.CR_AUTH) CR_AUTH.syncProfile();
   }
 
   function applyRemoteStateSync(snap) {

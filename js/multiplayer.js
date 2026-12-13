@@ -44,6 +44,10 @@ window.CR_MP = (() => {
 
   function getClient() {
     if (sbClient) return sbClient;
+    if (window.CR_SUPABASE) {
+      sbClient = window.CR_SUPABASE;
+      return sbClient;
+    }
     if (!window.supabase || typeof window.supabase.createClient !== 'function') {
       return null;
     }
@@ -54,6 +58,7 @@ window.CR_MP = (() => {
         }
       }
     });
+    window.CR_SUPABASE = sbClient;
     return sbClient;
   }
 
