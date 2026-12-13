@@ -34,6 +34,8 @@
         <button class="hamburger-btn" id="btn-lobby-menu" title="選單" aria-label="選單">≡</button>
       </div>
     </div>
+    <!-- Top-Right Account Status Strip (Google Avatar/Name/Age or Guest + Bind Google) -->
+    <div id="lobby-auth-bar"></div>
 
     <!-- Horizontal Swipe Viewport ([0] Shop/Market | [1] Deck/Collection | [2] Battle Lobby) -->
     <div id="swipe-viewport">
@@ -299,6 +301,49 @@
         </div>
       </div>
     </div>
+
+    <!-- STEP 1: MANDATORY LOGIN GATE MODAL (CLASH ROYALE STYLE) -->
+    <div id="auth-gate-modal" class="cr-auth-overlay">
+      <div class="cr-auth-card">
+        <div class="cr-auth-crest">👑</div>
+        <div class="cr-auth-title">皇室戰爭 1v1 競技場</div>
+        <div class="cr-auth-sub">請先選擇登入方式以進入大廳並保存你的皇家戰績</div>
+        <button class="cr-btn cr-auth-google-btn" id="btn-auth-google" type="button">
+          <span class="g-badge">G</span>
+          <span>使用 Google (Gmail) 登入（雲端永久保存進度）</span>
+        </button>
+        <button class="cr-auth-guest-btn" id="btn-auth-guest" type="button">訪客試玩</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: GUEST SAVE-LOSS RISK WARNING MODAL -->
+    <div id="guest-warn-modal" class="cr-auth-overlay">
+      <div class="cr-auth-card warn">
+        <div class="cr-auth-title warn">⚠️ 訪客模式進度風險提示</div>
+        <div class="cr-auth-warn-body">
+          訪客模式下，你的金幣、寶石、升級紀錄與牌組只會暫存於目前瀏覽器，一旦清除快取、換機或關閉無痕視窗，所有進度將會永久遺失且無法復原！強烈建議使用 Google 帳號免費雲端存檔。
+        </div>
+        <button class="cr-btn cr-auth-google-btn" id="btn-warn-google" type="button">
+          <span class="g-badge">G</span>
+          <span>返回並使用 Google 登入</span>
+        </button>
+        <button class="cr-auth-guest-btn danger-subtle" id="btn-warn-continue" type="button">我明白風險，繼續訪客試玩</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: FIRST-TIME AGE SETUP MODAL (1–99, MAX 2 DIGITS) -->
+    <div id="age-modal" class="cr-auth-overlay">
+      <div class="cr-auth-card age">
+        <div class="cr-auth-crest">🛡️</div>
+        <div class="cr-auth-title">請輸入你的年齡</div>
+        <div class="cr-auth-sub">僅需填寫一次（請輸入 1 至 99 的正整數）</div>
+        <div class="cr-age-input-wrap">
+          <input type="text" id="age-input" inputmode="numeric" maxlength="2" placeholder="1–99" autocomplete="off" />
+          <span class="cr-age-unit">歲</span>
+        </div>
+        <button class="cr-btn cr-age-confirm-btn" id="btn-age-confirm" type="button" disabled>確認</button>
+      </div>
+    </div>
   </div>
 
   <!-- TRAINING CAMP / ARENA DETAIL PAGE -->
@@ -530,6 +575,7 @@
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
   <script>if (typeof Phaser === 'undefined') { document.write('<scr' + 'ipt src="./js/vendor/phaser.min.js"><\/scr' + 'ipt>'); }</script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./js/auth.js"></script>
   <script src="./js/cards.js"></script>
   <script src="./js/assets.js"></script>
   <script src="./js/audio.js"></script>
